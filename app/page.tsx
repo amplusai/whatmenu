@@ -24,6 +24,7 @@ export default function HomePage() {
   const [mood, setMood] = useState("");
   const [withWhom, setWithWhom] = useState("");
   const [imageName, setImageName] = useState("");
+  const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
   const [recommendations, setRecommendations] = useState<Recommendation[] | null>(
     null,
   );
@@ -118,18 +119,33 @@ export default function HomePage() {
             1. 냉장고 사진을 올려주세요
           </h3>
 
-          <label className="flex h-32 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-orange-300 bg-orange-50 text-orange-600">
-            <Camera size={32} />
-            <span className="mt-2 text-sm font-medium">
-              사진 업로드
-            </span>
+          <label className="relative flex h-40 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-orange-300 bg-orange-50 text-orange-600">
+            {imagePreviewUrl ? (
+              <img
+                src={imagePreviewUrl}
+                alt="업로드된 냉장고 사진"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <>
+                <Camera size={32} />
+                <span className="mt-2 text-sm font-medium">
+                  사진 업로드
+                </span>
+              </>
+            )}
             <input
               type="file"
               accept="image/*"
               className="hidden"
               onChange={(e) => {
                 const file = e.target.files?.[0];
-                if (file) setImageName(file.name);
+                if (!file) return;
+                setImageName(file.name);
+                setImagePreviewUrl((prev) => {
+                  if (prev) URL.revokeObjectURL(prev);
+                  return URL.createObjectURL(file);
+                });
               }}
             />
           </label>

@@ -25,6 +25,7 @@ export default function HomePage() {
   const [withWhom, setWithWhom] = useState("");
   const [imageName, setImageName] = useState("");
   const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [recommendations, setRecommendations] = useState<Recommendation[] | null>(
     null,
   );
@@ -62,18 +63,41 @@ export default function HomePage() {
     "🎉 손님과 함께",
   ];
 
+  const fileToBase64 = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = reader.result as string;
+        resolve(result.split(",")[1]);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+
   const fetchRecommendations = async (exclude: string[]) => {
+    if (!imageFile) {
+      setRecommendError("냉장고 사진을 먼저 업로드해주세요.");
+      return;
+    }
+
     setIsRecommending(true);
     setRecommendError("");
     try {
+      const data = await fileToBase64(imageFile);
       const res = await fetch("/api/recommend", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ craving, mood, withWhom, exclude }),
+        body: JSON.stringify({
+          craving,
+          mood,
+          withWhom,
+          exclude,
+          image: { mediaType: imageFile.type, data },
+        }),
       });
       if (!res.ok) throw new Error("추천을 불러오지 못했습니다.");
-      const data = await res.json();
-      const newRecommendations: Recommendation[] = data.recommendations;
+      const result = await res.json();
+      const newRecommendations: Recommendation[] = result.recommendations;
       setRecommendations(newRecommendations);
       setExcludedTitles([
         ...exclude,
@@ -152,6 +176,7 @@ export default function HomePage() {
                 const file = e.target.files?.[0];
                 if (!file) return;
                 setImageName(file.name);
+                setImageFile(file);
                 setImagePreviewUrl((prev) => {
                   if (prev) URL.revokeObjectURL(prev);
                   return URL.createObjectURL(file);

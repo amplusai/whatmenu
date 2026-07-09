@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import Anthropic from "@anthropic-ai/sdk";
-import { anthropic } from "@/lib/anthropic";
+import { openai } from "@/lib/openai";
 
 export async function POST(request: Request) {
   const { craving, mood, withWhom, exclude, image } = await request.json();
@@ -24,24 +23,25 @@ ${excludeList.length > 0 ? `- 이미 추천했던 메뉴이니 다음은 제외�
 
 한국 가정식 위주로 사진 속 재료로 실제로 만들 수 있는 메뉴 3개를 추천해줘. 각 메뉴마다 title(메뉴 이름), matchRate(0~100 사이의 일치율 정수), cookingTime(예상 조리 시간, 예: "25분"), reason(추천 이유를 한 문장으로, 사진 속 어떤 재료를 활용하는지 언급)을 포함해서 알려줘. matchRate가 높은 순서로 정렬해줘.`;
 
-  const content: Anthropic.MessageParam["content"] = [
-    {
-      type: "image",
-      source: {
-        type: "base64",
-        media_type: image.mediaType,
-        data: image.data,
+  const response = await openai.responses.create({
+    model: "gpt-5.1",
+    input: [
+      {
+        role: "user",
+        content: [
+          { type: "input_text", text: promptText },
+          {
+            type: "input_image",
+            detail: "auto",
+            image_url: `data:${image.mediaType};base64,${image.data}`,
+          },
+        ],
       },
-    },
-    { type: "text", text: promptText },
-  ];
-
-  const response = await anthropic.messages.create({
-    model: "claude-opus-4-8",
-    max_tokens: 2048,
-    output_config: {
+    ],
+    text: {
       format: {
         type: "json_schema",
+        name: "menu_recommendations",
         schema: {
           type: "object",
           properties: {
@@ -63,19 +63,18 @@ ${excludeList.length > 0 ? `- 이미 추천했던 메뉴이니 다음은 제외�
           required: ["recommendations"],
           additionalProperties: false,
         },
+        strict: true,
       },
     },
-    messages: [{ role: "user", content }],
   });
 
-  const block = response.content.find((b) => b.type === "text");
-  if (!block || block.type !== "text") {
+  if (!response.output_text) {
     return NextResponse.json(
       { error: "추천을 생성하지 못했습니다." },
       { status: 502 },
     );
   }
 
-  const parsed = JSON.parse(block.text);
+  const parsed = JSON.parse(response.output_text);
   return NextResponse.json(parsed);
 }

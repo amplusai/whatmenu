@@ -13,9 +13,11 @@ export async function POST(request: Request) {
     );
   }
 
+  const isAiChoice = craving === "🤖 AI에게 맡기기";
+
   const promptText = `첨부된 냉장고 사진을 보고 실제로 보이는 재료들을 먼저 파악한 다음, 그 재료들로 만들 수 있는 메뉴를 추천해줘. 소금, 식용유, 간장, 설탕, 마늘, 후추, 고춧가루 같은 기본 조미료는 냉장고에 안 보여도 있다고 가정해도 좋아. 사진에 없는 특별한 재료가 꼭 필요한 메뉴는 추천하지 마.
 
-- 당기는 음식: ${craving || "상관없음"}
+- 당기는 음식: ${isAiChoice ? "특정 취향 없음 (사진 속 재료만 보고 네가 가장 잘 어울린다고 판단하는 메뉴를 자유롭게 골라줘)" : craving || "상관없음"}
 - 오늘 기분: ${mood || "상관없음"}
 - 함께 먹는 사람: ${withWhom || "상관없음"}
 ${excludeList.length > 0 ? `- 이미 추천했던 메뉴이니 다음은 제외하고 추천해줘: ${excludeList.join(", ")}` : ""}

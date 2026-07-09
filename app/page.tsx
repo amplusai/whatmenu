@@ -150,7 +150,7 @@ export default function HomePage() {
 
         <div className="mb-6 rounded-3xl bg-white p-5 shadow-sm">
           <h3 className="mb-3 font-bold text-gray-900">
-            1. 냉장고 사진을 올려주세요
+            1. 식재료나 냉장고 사진을 업로드해주세요
           </h3>
 
           <label className="relative flex h-40 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-orange-300 bg-orange-50 text-orange-600">

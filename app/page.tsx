@@ -1,65 +1,259 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState } from "react";
+import { Camera, Sparkles, X } from "lucide-react";
+import Header from "@/components/Header";
+import OptionButton from "@/components/OptionButton";
+import RecommendationCard from "@/components/RecommendationCard";
+
+type Recommendation = {
+  title: string;
+  matchRate: number;
+  cookingTime: string;
+  reason: string;
+};
+
+type RecipeModalState = {
+  title: string;
+  content: string;
+  loading: boolean;
+};
+
+export default function HomePage() {
+  const [craving, setCraving] = useState("");
+  const [mood, setMood] = useState("");
+  const [withWhom, setWithWhom] = useState("");
+  const [imageName, setImageName] = useState("");
+  const [recommendations, setRecommendations] = useState<Recommendation[] | null>(
+    null,
+  );
+  const [isRecommending, setIsRecommending] = useState(false);
+  const [recommendError, setRecommendError] = useState("");
+  const [recipeModal, setRecipeModal] = useState<RecipeModalState | null>(null);
+
+  const cravings = [
+    "🌶️ 매콤한 음식",
+    "🍲 국물요리",
+    "🍖 고기요리",
+    "🍜 면요리",
+    "🥗 가볍게 먹기",
+    "🍗 바삭한 음식",
+    "🌍 새로운 음식",
+    "🤖 AI에게 맡기기",
+  ];
+
+  const moods = [
+    "😴 피곤해요",
+    "💪 든든하게 먹고 싶어요",
+    "🤒 몸이 안 좋아요",
+    "😊 기분 좋아요",
+    "🍺 술안주가 필요해요",
+    "😌 상관없어요",
+  ];
+
+  const people = [
+    "🙋 혼자",
+    "❤️ 둘이",
+    "👨‍👩‍👧 가족과 함께",
+    "👶 아이와 함께",
+    "👵 부모님과 함께",
+    "🎉 손님과 함께",
+  ];
+
+  const handleRecommend = async () => {
+    setIsRecommending(true);
+    setRecommendError("");
+    try {
+      const res = await fetch("/api/recommend", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ craving, mood, withWhom }),
+      });
+      if (!res.ok) throw new Error("추천을 불러오지 못했습니다.");
+      const data = await res.json();
+      setRecommendations(data.recommendations);
+    } catch {
+      setRecommendError("추천을 불러오지 못했습니다. 다시 시도해주세요.");
+    } finally {
+      setIsRecommending(false);
+    }
+  };
+
+  const handleViewRecipe = async (title: string) => {
+    setRecipeModal({ title, content: "", loading: true });
+    try {
+      const res = await fetch("/api/recipe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title }),
+      });
+      if (!res.ok) throw new Error("레시피를 불러오지 못했습니다.");
+      const data = await res.json();
+      setRecipeModal({ title, content: data.recipe, loading: false });
+    } catch {
+      setRecipeModal({
+        title,
+        content: "레시피를 불러오지 못했습니다. 다시 시도해주세요.",
+        loading: false,
+      });
+    }
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="min-h-screen bg-orange-50">
+      <Header />
+
+      <section className="mx-auto max-w-md px-5 py-6">
+        <div className="mb-6 rounded-3xl bg-white p-5 shadow-sm">
+          <h2 className="mb-2 text-xl font-bold text-gray-900">
+            오늘 뭐 먹지?
+          </h2>
+          <p className="text-sm text-gray-500">
+            냉장고 재료, 오늘의 기분, 함께 먹는 사람을 바탕으로 AI가 메뉴를 추천합니다.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+
+        <div className="mb-6 rounded-3xl bg-white p-5 shadow-sm">
+          <h3 className="mb-3 font-bold text-gray-900">
+            1. 냉장고 사진을 올려주세요
+          </h3>
+
+          <label className="flex h-32 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-orange-300 bg-orange-50 text-orange-600">
+            <Camera size={32} />
+            <span className="mt-2 text-sm font-medium">
+              사진 업로드
+            </span>
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) setImageName(file.name);
+              }}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          </label>
+
+          {imageName && (
+            <p className="mt-3 text-sm text-gray-600">
+              업로드됨: {imageName}
+            </p>
+          )}
         </div>
-      </main>
-    </div>
+
+        <div className="mb-6 rounded-3xl bg-white p-5 shadow-sm">
+          <h3 className="mb-3 font-bold text-gray-900">
+            2. 오늘 어떤 게 당기세요?
+          </h3>
+
+          <div className="grid grid-cols-2 gap-2">
+            {cravings.map((item) => (
+              <OptionButton
+                key={item}
+                label={item}
+                selected={craving === item}
+                onClick={() => setCraving(item)}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="mb-6 rounded-3xl bg-white p-5 shadow-sm">
+          <h3 className="mb-3 font-bold text-gray-900">
+            3. 오늘 기분은 어떠세요?
+          </h3>
+
+          <div className="grid grid-cols-2 gap-2">
+            {moods.map((item) => (
+              <OptionButton
+                key={item}
+                label={item}
+                selected={mood === item}
+                onClick={() => setMood(item)}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="mb-6 rounded-3xl bg-white p-5 shadow-sm">
+          <h3 className="mb-3 font-bold text-gray-900">
+            4. 누구와 함께 드시나요?
+          </h3>
+
+          <div className="grid grid-cols-2 gap-2">
+            {people.map((item) => (
+              <OptionButton
+                key={item}
+                label={item}
+                selected={withWhom === item}
+                onClick={() => setWithWhom(item)}
+              />
+            ))}
+          </div>
+        </div>
+
+        <button
+          onClick={handleRecommend}
+          disabled={isRecommending}
+          className="mb-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-orange-500 py-4 text-lg font-bold text-white shadow-md active:scale-95 disabled:opacity-60"
+        >
+          <Sparkles size={22} />
+          {isRecommending ? "추천 생성 중..." : "AI 메뉴 추천받기"}
+        </button>
+
+        {recommendError && (
+          <p className="mb-6 text-sm text-red-500">{recommendError}</p>
+        )}
+
+        {recommendations && (
+          <div className="mb-6 space-y-4">
+            <h3 className="text-lg font-bold text-gray-900">
+              AI 추천 메뉴
+            </h3>
+
+            {recommendations.map((recipe, index) => (
+              <RecommendationCard
+                key={recipe.title}
+                rank={index + 1}
+                title={recipe.title}
+                matchRate={recipe.matchRate}
+                cookingTime={recipe.cookingTime}
+                reason={recipe.reason}
+                onViewRecipe={() => handleViewRecipe(recipe.title)}
+                isLoadingRecipe={
+                  recipeModal?.title === recipe.title && recipeModal.loading
+                }
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {recipeModal && (
+        <div className="fixed inset-0 z-20 flex items-end justify-center bg-black/40 sm:items-center">
+          <div className="max-h-[80vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 sm:rounded-3xl">
+            <div className="mb-3 flex items-center justify-between">
+              <h4 className="text-lg font-bold text-gray-900">
+                {recipeModal.title} 레시피
+              </h4>
+              <button
+                onClick={() => setRecipeModal(null)}
+                className="text-gray-400"
+              >
+                <X size={22} />
+              </button>
+            </div>
+
+            {recipeModal.loading ? (
+              <p className="text-sm text-gray-500">불러오는 중...</p>
+            ) : (
+              <pre className="whitespace-pre-wrap font-sans text-sm leading-6 text-gray-700">
+                {recipeModal.content}
+              </pre>
+            )}
+          </div>
+        </div>
+      )}
+    </main>
   );
 }

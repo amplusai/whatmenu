@@ -38,18 +38,13 @@ export default function RecommendationCard({
         {reason}
       </p>
 
-      <div className="grid grid-cols-2 gap-2">
-        <button
-          onClick={onViewRecipe}
-          disabled={isLoadingRecipe}
-          className="rounded-xl bg-orange-500 py-3 text-sm font-bold text-white disabled:opacity-60"
-        >
-          {isLoadingRecipe ? "불러오는 중..." : "레시피 보기"}
-        </button>
-        <button className="rounded-xl bg-gray-100 py-3 text-sm font-bold text-gray-700">
-          다른 메뉴
-        </button>
-      </div>
+      <button
+        onClick={onViewRecipe}
+        disabled={isLoadingRecipe}
+        className="w-full rounded-xl bg-orange-500 py-3 text-sm font-bold text-white disabled:opacity-60"
+      >
+        {isLoadingRecipe ? "불러오는 중..." : "레시피 보기"}
+      </button>
     </div>
   );
 }

@@ -30,6 +30,7 @@ export default function HomePage() {
   );
   const [isRecommending, setIsRecommending] = useState(false);
   const [recommendError, setRecommendError] = useState("");
+  const [excludedTitles, setExcludedTitles] = useState<string[]>([]);
   const [recipeModal, setRecipeModal] = useState<RecipeModalState | null>(null);
 
   const cravings = [
@@ -61,24 +62,33 @@ export default function HomePage() {
     "🎉 손님과 함께",
   ];
 
-  const handleRecommend = async () => {
+  const fetchRecommendations = async (exclude: string[]) => {
     setIsRecommending(true);
     setRecommendError("");
     try {
       const res = await fetch("/api/recommend", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ craving, mood, withWhom }),
+        body: JSON.stringify({ craving, mood, withWhom, exclude }),
       });
       if (!res.ok) throw new Error("추천을 불러오지 못했습니다.");
       const data = await res.json();
-      setRecommendations(data.recommendations);
+      const newRecommendations: Recommendation[] = data.recommendations;
+      setRecommendations(newRecommendations);
+      setExcludedTitles([
+        ...exclude,
+        ...newRecommendations.map((r) => r.title),
+      ]);
     } catch {
       setRecommendError("추천을 불러오지 못했습니다. 다시 시도해주세요.");
     } finally {
       setIsRecommending(false);
     }
   };
+
+  const handleRecommend = () => fetchRecommendations([]);
+  const handleRefreshRecommendations = () =>
+    fetchRecommendations(excludedTitles);
 
   const handleViewRecipe = async (title: string) => {
     setRecipeModal({ title, content: "", loading: true });
@@ -241,6 +251,14 @@ export default function HomePage() {
                 }
               />
             ))}
+
+            <button
+              onClick={handleRefreshRecommendations}
+              disabled={isRecommending}
+              className="w-full rounded-2xl border border-orange-300 bg-white py-3 text-sm font-bold text-orange-600 disabled:opacity-60"
+            >
+              {isRecommending ? "다른 메뉴 찾는 중..." : "다른 메뉴 추천받기"}
+            </button>
           </div>
         )}
       </section>

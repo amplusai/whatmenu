@@ -78,7 +78,17 @@ ${excludeList.length > 0 ? `- 이미 추천했던 메뉴이니 다음은 제외�
 
   const parsed = JSON.parse(response.output_text);
 
-  const allMenus = await getAllRestaurantMenus();
+  let allMenus: Awaited<ReturnType<typeof getAllRestaurantMenus>> = [];
+  try {
+    allMenus = await getAllRestaurantMenus();
+  } catch (error) {
+    // Restaurant matching is a bonus on top of the core recommendation —
+    // if the DB isn't reachable (e.g. DATABASE_URL not configured yet in
+    // this environment), degrade to recommendations with no restaurants
+    // instead of failing the whole request.
+    console.error("[recommend:restaurant-lookup:failed]", error);
+  }
+
   const recommendations = parsed.recommendations.map(
     (rec: { title: string; matchRate: number; cookingTime: string; reason: string }) => ({
       ...rec,

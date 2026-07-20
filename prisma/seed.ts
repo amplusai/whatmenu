@@ -71,19 +71,38 @@ const restaurants = [
       { name: "북엇국", price: 8000 },
     ],
   },
+  {
+    slug: "geonganghan-hanggi",
+    name: "건강한한끼",
+    address: "광주 첨단지구",
+    phone: "062-666-7777",
+    hours: "08:00 ~ 20:00",
+    hasOwnSite: true,
+    orderUrl: "https://example.com/order/geonganghan-hanggi",
+    menus: [
+      // AI가 재료 기반으로 "연어 맑은탕", "닭가슴살 야채볶음"처럼 요리명을
+      // 스스로 창작하는 경우가 많아서, 정식 요리명 대신 재료 키워드로
+      // 등록해 실제 추천 문구와 겹칠 확률을 높인다.
+      { name: "연어", price: 14000 },
+      { name: "닭가슴살", price: 9000 },
+    ],
+  },
 ];
 
 async function main() {
   for (const r of restaurants) {
-    const { menus, ...restaurant } = r;
+    const { menus, slug, ...restaurant } = r;
+    const existing = await prisma.restaurant.findUnique({ where: { slug } });
+    if (existing) continue;
     await prisma.restaurant.create({
       data: {
+        slug,
         ...restaurant,
         menus: { create: menus },
       },
     });
   }
-  console.log(`Seeded ${restaurants.length} restaurants.`);
+  console.log(`Seeded ${restaurants.length} restaurants (skipping existing slugs).`);
 }
 
 main()

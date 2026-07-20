@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { openai } from "@/lib/openai";
+import { getAllRestaurantMenus, matchRestaurantsForMenu } from "@/lib/restaurant-match";
 
 export async function POST(request: Request) {
   const { craving, mood, withWhom, exclude, image } = await request.json();
@@ -76,5 +77,14 @@ ${excludeList.length > 0 ? `- 이미 추천했던 메뉴이니 다음은 제외�
   }
 
   const parsed = JSON.parse(response.output_text);
-  return NextResponse.json(parsed);
+
+  const allMenus = await getAllRestaurantMenus();
+  const recommendations = parsed.recommendations.map(
+    (rec: { title: string; matchRate: number; cookingTime: string; reason: string }) => ({
+      ...rec,
+      restaurants: matchRestaurantsForMenu(allMenus, rec.title),
+    }),
+  );
+
+  return NextResponse.json({ recommendations });
 }

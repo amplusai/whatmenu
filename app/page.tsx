@@ -4,13 +4,16 @@ import { useState } from "react";
 import { Camera, Sparkles, X } from "lucide-react";
 import Header from "@/components/Header";
 import OptionButton from "@/components/OptionButton";
-import RecommendationCard from "@/components/RecommendationCard";
+import RecommendationCard, {
+  type MatchedRestaurant,
+} from "@/components/RecommendationCard";
 
 type Recommendation = {
   title: string;
   matchRate: number;
   cookingTime: string;
   reason: string;
+  restaurants: MatchedRestaurant[];
 };
 
 type RecipeModalState = {
@@ -270,6 +273,7 @@ export default function HomePage() {
                 matchRate={recipe.matchRate}
                 cookingTime={recipe.cookingTime}
                 reason={recipe.reason}
+                restaurants={recipe.restaurants}
                 onViewRecipe={() => handleViewRecipe(recipe.title)}
                 isLoadingRecipe={
                   recipeModal?.title === recipe.title && recipeModal.loading

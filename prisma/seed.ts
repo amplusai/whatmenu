@@ -1,0 +1,97 @@
+import "dotenv/config";
+import { PrismaClient } from "../app/generated/prisma/client";
+import { PrismaLibSql } from "@prisma/adapter-libsql";
+
+const adapter = new PrismaLibSql({ url: process.env.DATABASE_URL! });
+const prisma = new PrismaClient({ adapter });
+
+const restaurants = [
+  {
+    slug: "eomma-son-sikdang",
+    name: "엄마손식당",
+    address: "광주 첨단지구",
+    phone: "062-111-2222",
+    hours: "11:00 ~ 21:00",
+    hasOwnSite: true,
+    orderUrl: "https://example.com/order/eomma-son-sikdang",
+    menus: [
+      { name: "제육볶음", price: 9000 },
+      { name: "된장찌개", price: 7000 },
+    ],
+  },
+  {
+    slug: "jangdokdae",
+    name: "장독대",
+    address: "광주 첨단지구",
+    phone: "062-222-3333",
+    hours: "10:30 ~ 20:30",
+    hasOwnSite: true,
+    orderUrl: "https://example.com/order/jangdokdae",
+    menus: [
+      { name: "김치찌개", price: 8000 },
+      { name: "순두부찌개", price: 8000 },
+    ],
+  },
+  {
+    slug: "uriwjip-baekban",
+    name: "우리집백반",
+    address: "광주 수완지구",
+    phone: "062-333-4444",
+    hours: "11:00 ~ 20:00",
+    hasOwnSite: false,
+    menus: [
+      { name: "소고기무국", price: 7000 },
+      { name: "제육볶음", price: 8500 },
+    ],
+  },
+  {
+    slug: "guksu-maeul",
+    name: "국수마을",
+    address: "광주 상무지구",
+    phone: "062-444-5555",
+    hours: "11:00 ~ 21:00",
+    hasOwnSite: true,
+    orderUrl: "https://example.com/order/guksu-maeul",
+    menus: [
+      { name: "잔치국수", price: 6000 },
+      { name: "비빔국수", price: 6500 },
+      { name: "칼국수", price: 8000 },
+    ],
+  },
+  {
+    slug: "deundeunhan-sikdang",
+    name: "든든한식당",
+    address: "광주 수완지구",
+    phone: "062-555-6666",
+    hours: "11:30 ~ 22:00",
+    hasOwnSite: false,
+    menus: [
+      { name: "닭볶음탕", price: 22000 },
+      { name: "어묵탕", price: 9000 },
+      { name: "북엇국", price: 8000 },
+    ],
+  },
+];
+
+async function main() {
+  for (const r of restaurants) {
+    const { menus, ...restaurant } = r;
+    await prisma.restaurant.create({
+      data: {
+        ...restaurant,
+        menus: { create: menus },
+      },
+    });
+  }
+  console.log(`Seeded ${restaurants.length} restaurants.`);
+}
+
+main()
+  .then(async () => {
+    await prisma.$disconnect();
+  })
+  .catch(async (error) => {
+    console.error(error);
+    await prisma.$disconnect();
+    process.exit(1);
+  });

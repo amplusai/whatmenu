@@ -1,9 +1,23 @@
+export type MatchedRestaurant = {
+  id: string;
+  slug: string;
+  name: string;
+  address: string;
+  phone: string | null;
+  orderUrl: string | null;
+  websiteUrl: string | null;
+  hasOwnSite: boolean;
+  menuName: string;
+  price: number | null;
+};
+
 type RecommendationCardProps = {
   rank: number;
   title: string;
   matchRate: number;
   cookingTime: string;
   reason: string;
+  restaurants?: MatchedRestaurant[];
   onViewRecipe: () => void;
   isLoadingRecipe?: boolean;
 };
@@ -14,6 +28,7 @@ export default function RecommendationCard({
   matchRate,
   cookingTime,
   reason,
+  restaurants = [],
   onViewRecipe,
   isLoadingRecipe = false,
 }: RecommendationCardProps) {
@@ -45,6 +60,49 @@ export default function RecommendationCard({
       >
         {isLoadingRecipe ? "불러오는 중..." : "레시피 보기"}
       </button>
+
+      {restaurants.length > 0 && (
+        <div className="mt-4 border-t border-gray-100 pt-4">
+          <p className="mb-2 text-sm font-bold text-gray-900">
+            근처에서 주문하기
+          </p>
+          <div className="flex flex-col gap-2">
+            {restaurants.map((restaurant) => {
+              const orderHref =
+                restaurant.hasOwnSite && restaurant.orderUrl
+                  ? restaurant.orderUrl
+                  : restaurant.hasOwnSite && restaurant.websiteUrl
+                    ? restaurant.websiteUrl
+                    : `/store/${restaurant.slug}`;
+
+              return (
+                <div
+                  key={restaurant.id}
+                  className="flex items-center justify-between rounded-xl bg-gray-50 px-3 py-2"
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-gray-800">
+                      {restaurant.name}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      {restaurant.menuName}
+                      {restaurant.price ? ` · ${restaurant.price.toLocaleString()}원` : ""}
+                    </p>
+                  </div>
+                  <a
+                    href={orderHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-lg bg-orange-500 px-3 py-1.5 text-xs font-bold text-white"
+                  >
+                    주문하기
+                  </a>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

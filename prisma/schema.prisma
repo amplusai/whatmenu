@@ -34,4 +34,8 @@ model RestaurantMenu {
   restaurant   Restaurant @relation(fields: [restaurantId], references: [id])
   name         String
   price        Int?
+  // Comma-separated subset of the "오늘 어떤 게 당기세요" craving labels
+  // (e.g. "매콤한 음식,고기요리") used to suggest nearby menus by craving
+  // when there's no exact dish-name match.
+  categories   String?
 }

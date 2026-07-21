@@ -92,7 +92,7 @@ ${excludeList.length > 0 ? `- 이미 추천했던 메뉴이니 다음은 제외�
   const recommendations = parsed.recommendations.map(
     (rec: { title: string; matchRate: number; cookingTime: string; reason: string }) => ({
       ...rec,
-      restaurants: matchRestaurantsForMenu(allMenus, rec.title),
+      restaurants: matchRestaurantsForMenu(allMenus, rec.title, craving),
     }),
   );
 

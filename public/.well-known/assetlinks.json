@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.whatmenu.app",
+      "sha256_cert_fingerprints": [
+        "A5:75:E1:DD:A1:9A:CC:BB:79:14:4C:60:1C:2B:A1:D6:1F:70:97:6F:09:46:2F:E7:51:99:CA:A2:DD:90:98:3C"
+      ]
+    }
+  }
+]

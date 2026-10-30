@@ -39,3 +39,46 @@ model RestaurantMenu {
   // when there's no exact dish-name match.
   categories   String?
 }
+
+enum Plan {
+  FREE
+  PLUS
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELED
+}
+
+model User {
+  id           String        @id @default(cuid())
+  kakaoId      String        @unique
+  nickname     String
+  profileImage String?
+  createdAt    DateTime      @default(now())
+  subscription Subscription?
+  usageLogs    UsageLog[]
+}
+
+model Subscription {
+  id               String             @id @default(cuid())
+  userId           String             @unique
+  user             User               @relation(fields: [userId], references: [id])
+  plan             Plan               @default(FREE)
+  status           SubscriptionStatus @default(ACTIVE)
+  billingKey       String?
+  customerKey      String?
+  currentPeriodEnd DateTime?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+}
+
+model UsageLog {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+  date   String
+  count  Int    @default(0)
+
+  @@unique([userId, date])
+}

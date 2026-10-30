@@ -43,8 +43,7 @@ next-env.d.ts
 .vercel
 .env*
 
+# prisma
 /app/generated/prisma
-
-# local sqlite db
 /dev.db
 /dev.db-*

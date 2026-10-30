@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Camera, Sparkles, X } from "lucide-react";
 import Header from "@/components/Header";
 import OptionButton from "@/components/OptionButton";
@@ -22,6 +22,13 @@ type RecipeModalState = {
   loading: boolean;
 };
 
+type Me = {
+  nickname: string;
+  plan: "FREE" | "PLUS";
+  usedToday: number;
+  dailyLimit: number;
+} | null;
+
 export default function HomePage() {
   const [craving, setCraving] = useState("");
   const [mood, setMood] = useState("");
@@ -36,6 +43,16 @@ export default function HomePage() {
   const [recommendError, setRecommendError] = useState("");
   const [excludedTitles, setExcludedTitles] = useState<string[]>([]);
   const [recipeModal, setRecipeModal] = useState<RecipeModalState | null>(null);
+  const [me, setMe] = useState<Me>(null);
+
+  const refreshMe = () =>
+    fetch("/api/auth/me")
+      .then((res) => res.json())
+      .then((data) => setMe(data.user));
+
+  useEffect(() => {
+    refreshMe();
+  }, []);
 
   const cravings = [
     "🌶️ 매콤한 음식",
@@ -98,7 +115,17 @@ export default function HomePage() {
           image: { mediaType: imageFile.type, data },
         }),
       });
-      if (!res.ok) throw new Error("추천을 불러오지 못했습니다.");
+      if (!res.ok) {
+        const result = await res.json().catch(() => null);
+        if (res.status === 402) {
+          setRecommendError(
+            result?.error ?? "오늘의 무료 추천 횟수를 모두 사용했어요.",
+          );
+        } else {
+          setRecommendError("추천을 불러오지 못했습니다. 다시 시도해주세요.");
+        }
+        return;
+      }
       const result = await res.json();
       const newRecommendations: Recommendation[] = result.recommendations;
       setRecommendations(newRecommendations);
@@ -106,6 +133,7 @@ export default function HomePage() {
         ...exclude,
         ...newRecommendations.map((r) => r.title),
       ]);
+      refreshMe();
     } catch {
       setRecommendError("추천을 불러오지 못했습니다. 다시 시도해주세요.");
     } finally {
@@ -139,7 +167,7 @@ export default function HomePage() {
 
   return (
     <main className="min-h-screen bg-orange-50">
-      <Header />
+      <Header me={me} />
 
       <section className="mx-auto max-w-md px-5 py-6">
         <div className="mb-6 rounded-3xl bg-white p-5 shadow-sm">
@@ -256,7 +284,17 @@ export default function HomePage() {
         </button>
 
         {recommendError && (
-          <p className="mb-6 text-sm text-red-500">{recommendError}</p>
+          <div className="mb-6 rounded-2xl bg-white p-4 shadow-sm">
+            <p className="text-sm text-red-500">{recommendError}</p>
+            {me?.plan === "FREE" && (
+              <a
+                href="/billing"
+                className="mt-3 block w-full rounded-2xl bg-orange-500 py-2.5 text-center text-sm font-bold text-white"
+              >
+                Plus 구독하기
+              </a>
+            )}
+          </div>
         )}
 
         {recommendations && (
